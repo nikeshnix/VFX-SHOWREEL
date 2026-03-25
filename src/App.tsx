@@ -16,7 +16,8 @@ import {
   ChevronRight,
   Zap,
   Box,
-  Camera
+  Camera,
+  X
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { z } from "zod";
@@ -246,7 +247,11 @@ export default function App() {
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormData, string>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const selectedProject = PROJECTS.find(p => p.id === selectedProjectId);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -387,13 +392,13 @@ export default function App() {
             transition={{ delay: 0.8 }}
             className="flex flex-col md:flex-row gap-6 justify-center items-center"
           >
-            <a 
-              href="#showreel"
+            <button 
+              onClick={() => setActiveVideo("https://player.vimeo.com/video/937771636")}
               className="group flex items-center gap-4 px-8 py-4 bg-vfx-gold text-black font-bold uppercase text-xs tracking-widest hover:bg-white transition-all"
             >
               <Play className="w-4 h-4 fill-current" />
               Watch Showreel
-            </a>
+            </button>
             <p className="text-white/40 text-[10px] uppercase tracking-widest max-w-[200px] text-left leading-relaxed">
               Specializing in high-end simulation and photorealistic compositing.
             </p>
@@ -431,6 +436,7 @@ export default function App() {
 
           <motion.div 
             whileHover={{ scale: 1.01 }}
+            onClick={() => setActiveVideo("https://player.vimeo.com/video/937771636")}
             className="relative aspect-video glass overflow-hidden group cursor-pointer"
           >
             <img 
@@ -497,7 +503,8 @@ export default function App() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.05 }}
-                className="min-w-[300px] md:min-w-[450px] snap-start group"
+                className="min-w-[300px] md:min-w-[450px] snap-start group cursor-pointer"
+                onClick={() => setSelectedProjectId(project.id)}
               >
                 <div className="relative aspect-[4/3] overflow-hidden mb-6">
                   <img 
@@ -685,6 +692,144 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Project Detail View */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[110] flex items-center justify-center p-4 md:p-10 overflow-y-auto"
+          >
+            <div 
+              className="fixed inset-0 bg-black/98 backdrop-blur-xl" 
+              onClick={() => setSelectedProjectId(null)}
+            />
+            
+            <motion.div
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 50, opacity: 0 }}
+              className="relative w-full max-w-6xl bg-vfx-dark border border-white/10 shadow-2xl overflow-hidden"
+            >
+              <button 
+                onClick={() => setSelectedProjectId(null)}
+                className="absolute top-6 right-6 z-20 w-12 h-12 glass rounded-full flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
+              >
+                <X className="w-6 h-6" />
+              </button>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2">
+                <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden bg-black">
+                  <img 
+                    src={selectedProject.image} 
+                    alt={selectedProject.title} 
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-vfx-dark via-transparent to-transparent opacity-60" />
+                </div>
+
+                <div className="p-8 md:p-12 flex flex-col justify-center">
+                  <p className="font-mono text-vfx-gold text-xs uppercase tracking-[0.3em] mb-4">
+                    {selectedProject.category}
+                  </p>
+                  <h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter mb-8 leading-none">
+                    {selectedProject.title}
+                  </h2>
+                  
+                  <div className="space-y-8">
+                    <div>
+                      <h4 className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Project Overview</h4>
+                      <p className="text-lg text-white/70 leading-relaxed">
+                        {selectedProject.description}
+                        {" "}This project involved complex technical challenges in visual storytelling, focusing on photorealistic integration and advanced simulation techniques.
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Technical Stack</h4>
+                      <div className="flex flex-wrap gap-3">
+                        {selectedProject.tools.map(tool => (
+                          <span key={tool} className="px-4 py-2 bg-white/5 border border-white/10 text-[10px] font-mono uppercase tracking-widest">
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Behind the Scenes</h4>
+                      <div className="aspect-video bg-white/5 border border-white/10 overflow-hidden relative group/bts">
+                        <img 
+                          src={`https://picsum.photos/seed/${selectedProject.id}_bts/800/450?grayscale`} 
+                          alt="Process GIF" 
+                          className="w-full h-full object-cover opacity-40 group-hover/bts:opacity-100 transition-opacity duration-700"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-[8px] uppercase tracking-[0.4em] font-mono text-white/20 group-hover/bts:text-vfx-gold transition-colors">
+                            Process_Breakdown.gif
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-8 border-t border-white/5 flex gap-6">
+                      <button 
+                        onClick={() => setSelectedProjectId(null)}
+                        className="flex items-center gap-3 text-[10px] uppercase tracking-widest font-bold hover:text-vfx-gold transition-colors"
+                      >
+                        <ChevronRight className="w-4 h-4 rotate-180" />
+                        Back to Gallery
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Video Modal */}
+      <AnimatePresence>
+        {activeVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10"
+          >
+            <div 
+              className="absolute inset-0 bg-black/95 backdrop-blur-sm" 
+              onClick={() => setActiveVideo(null)}
+            />
+            
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="relative w-full max-w-6xl aspect-video glass overflow-hidden shadow-2xl"
+            >
+              <button 
+                onClick={() => setActiveVideo(null)}
+                className="absolute top-4 right-4 z-10 w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              
+              <iframe
+                src={activeVideo}
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
