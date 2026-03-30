@@ -18,7 +18,10 @@ import {
   Box,
   Camera,
   X,
-  ArrowRight
+  ArrowRight,
+  Quote,
+  User,
+  History
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 
@@ -281,7 +284,7 @@ export default function App() {
           </motion.div>
           
           <div className="hidden md:flex gap-8 text-xs uppercase tracking-[0.2em] font-medium">
-            {["Showreel", "Projects", "Skills", "Contact"].map((item) => (
+            {["Showreel", "Projects", "Skills", "About", "Contact"].map((item) => (
               <a 
                 key={item} 
                 href={`#${item.toLowerCase()}`}
@@ -565,6 +568,83 @@ export default function App() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About & Philosophy Section */}
+      <section id="about" className="py-32 px-6 bg-black relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-vfx-gold/30 to-transparent" />
+        
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.4em] mb-4 block">The Artist</span>
+              <h2 className="text-5xl md:text-7xl font-bold uppercase tracking-tighter mb-8 leading-none">
+                Nikesh <br /> Nixon J
+              </h2>
+              <div className="space-y-6 text-white/60 text-lg leading-relaxed">
+                <p>
+                  With a background rooted in the intersection of traditional art and cutting-edge technology, I specialize in creating immersive digital experiences that push the boundaries of visual storytelling.
+                </p>
+                <p>
+                  My journey in the VFX industry has been driven by a relentless pursuit of realism and emotional resonance. From complex fluid simulations to intricate environment design, every pixel is crafted with a purpose.
+                </p>
+              </div>
+              
+              <div className="mt-12 grid grid-cols-2 gap-8">
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2 mb-1">
+                    <History className="w-4 h-4 text-vfx-gold" />
+                    <p className="text-vfx-gold font-bold text-3xl">8+</p>
+                  </div>
+                  <p className="text-[10px] uppercase tracking-widest text-white/40">Years Experience</p>
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Zap className="w-4 h-4 text-vfx-gold" />
+                    <p className="text-vfx-gold font-bold text-3xl">150+</p>
+                  </div>
+                  <p className="text-[10px] uppercase tracking-widest text-white/40">Projects Delivered</p>
+                </div>
+              </div>
+            </motion.div>
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="relative"
+            >
+              <div className="glass p-10 md:p-16 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-vfx-gold/10 blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-vfx-gold/20 transition-colors" />
+                
+                <Quote className="w-12 h-12 text-vfx-gold/20 mb-8" />
+                <h3 className="text-2xl md:text-3xl font-serif italic mb-8 leading-snug">
+                  "My philosophy is simple: technology should be invisible. The goal is not to show off a simulation, but to evoke a feeling that stays with the audience long after the screen goes dark."
+                </h3>
+                
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-vfx-gold/20 flex items-center justify-center border border-vfx-gold/30">
+                    <User className="w-6 h-6 text-vfx-gold" />
+                  </div>
+                  <div>
+                    <p className="font-bold uppercase tracking-tighter">Artistic Philosophy</p>
+                    <p className="text-[10px] uppercase tracking-widest text-white/40">Core Values</p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Decorative elements */}
+              <div className="absolute -bottom-6 -right-6 w-24 h-24 border-r-2 border-b-2 border-vfx-gold/30 -z-10" />
+              <div className="absolute -top-6 -left-6 w-24 h-24 border-l-2 border-t-2 border-vfx-gold/30 -z-10" />
+            </motion.div>
           </div>
         </div>
       </section>
