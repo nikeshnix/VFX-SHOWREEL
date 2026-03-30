@@ -17,19 +17,10 @@ import {
   Zap,
   Box,
   Camera,
-  X
+  X,
+  ArrowRight
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import { z } from "zod";
-
-// Validation Schema
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
 
 // Mock Data
 const PROJECTS = [
@@ -243,21 +234,27 @@ const SKILLS = [
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
-  const [formData, setFormData] = useState<ContactFormData>({ name: "", email: "", message: "" });
-  const [errors, setErrors] = useState<Partial<Record<keyof ContactFormData, string>>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const selectedProject = PROJECTS.find(p => p.id === selectedProjectId);
+  
+  const totalPages = Math.ceil(PROJECTS.length / itemsPerPage);
+  const currentProjects = PROJECTS.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const scroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current;
-      const scrollTo = direction === "left" ? scrollLeft - clientWidth : scrollLeft + clientWidth;
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: "smooth" });
+    if (direction === "left") {
+      setCurrentPage(prev => Math.max(prev - 1, 1));
+    } else {
+      setCurrentPage(prev => Math.min(prev + 1, totalPages));
+    }
+    // Scroll to top of projects section when changing page
+    const section = document.getElementById('projects');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -266,53 +263,6 @@ export default function App() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
-    if (errors[name as keyof ContactFormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus(null);
-
-    const result = contactSchema.safeParse(formData);
-    if (!result.success) {
-      const fieldErrors: any = {};
-      result.error.issues.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0]] = err.message;
-      });
-      setErrors(fieldErrors);
-      setIsSubmitting(false);
-      return;
-    }
-
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSubmitStatus({ type: "success", message: data.message || "Message sent successfully!" });
-        setFormData({ name: "", email: "", message: "" });
-      } else {
-        setSubmitStatus({ type: "error", message: data.error || "Failed to send message." });
-      }
-    } catch (error) {
-      setSubmitStatus({ type: "error", message: "A network error occurred. Please try again." });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <div className="min-h-screen selection:bg-vfx-gold selection:text-black">
@@ -467,79 +417,99 @@ export default function App() {
         </div>
       </section>
 
-      {/* Projects Grid */}
-      <section id="projects" className="py-24 px-6 bg-[#0F0F0F] overflow-hidden">
+      {/* Projects Grid - Paginated Grid */}
+      <section id="projects" className="py-32 px-6 bg-[#0F0F0F]">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-6">
             <div>
-              <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.3em]">Selected Works</span>
-              <h2 className="text-5xl font-bold uppercase tracking-tighter mt-2">Project Demos</h2>
+              <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.4em]">Project Gallery</span>
+              <h2 className="text-5xl md:text-7xl font-bold uppercase tracking-tighter mt-4 leading-none">Selected <br /> Works</h2>
+              <p className="text-white/40 text-xs mt-6 uppercase tracking-widest">Page {currentPage} of {totalPages} • {PROJECTS.length} Total Projects</p>
             </div>
             <div className="flex gap-4">
               <button 
                 onClick={() => scroll("left")}
-                className="w-12 h-12 glass flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
+                disabled={currentPage === 1}
+                className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === 1 ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
               >
                 <ChevronRight className="w-6 h-6 rotate-180" />
               </button>
               <button 
                 onClick={() => scroll("right")}
-                className="w-12 h-12 glass flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
+                disabled={currentPage === totalPages}
+                className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === totalPages ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
             </div>
           </div>
 
-          <div 
-            ref={scrollRef}
-            className="flex gap-8 overflow-x-auto pb-12 snap-x snap-mandatory no-scrollbar"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {PROJECTS.map((project, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+            {currentProjects.map((project, idx) => (
               <motion.div 
-                key={project.id}
-                initial={{ opacity: 0, x: 50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.05 }}
-                className="min-w-[300px] md:min-w-[450px] snap-start group cursor-pointer"
+                key={project.id} 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1, duration: 0.5 }}
+                className="group cursor-pointer relative"
                 onClick={() => setSelectedProjectId(project.id)}
               >
-                <div className="relative aspect-[4/3] overflow-hidden mb-6">
+                {/* Card Stack Effect - Visual Layers */}
+                <div className="absolute inset-0 bg-vfx-gold/20 translate-x-4 translate-y-4 -z-20 opacity-0 group-hover:opacity-100 transition-all duration-700 rounded-lg blur-sm" />
+                <div className="absolute inset-0 bg-white/5 translate-x-2 translate-y-2 -z-10 opacity-0 group-hover:opacity-100 transition-all duration-500 border border-white/10 rounded-lg" />
+
+                <div className="relative aspect-[4/3] overflow-hidden mb-8 border border-white/10 shadow-2xl transition-all duration-700 group-hover:-translate-y-4 group-hover:-translate-x-2 rounded-lg">
                   <img 
                     src={project.image} 
                     alt={project.title} 
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-vfx-dark/20 group-hover:bg-transparent transition-colors" />
+                  <div className="absolute inset-0 bg-vfx-dark/30 group-hover:bg-transparent transition-colors duration-700" />
                   
-                  {/* Hover Details */}
-                  <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-10 h-10 glass rounded-full flex items-center justify-center">
-                      <ExternalLink className="w-4 h-4" />
-                    </div>
+                  {/* Category Badge */}
+                  <div className="absolute bottom-6 left-6">
+                    <span className="px-3 py-1.5 glass text-[9px] uppercase tracking-[0.2em] font-mono border border-white/10 rounded-sm">
+                      {project.category}
+                    </span>
                   </div>
                 </div>
                 
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-mono text-vfx-gold text-[10px] uppercase tracking-widest mb-2">{project.category}</p>
-                    <h3 className="text-xl font-bold uppercase tracking-tight mb-3">{project.title}</h3>
-                    <p className="text-white/50 text-xs max-w-md leading-relaxed mb-4 line-clamp-2">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tools.map(tool => (
-                        <span key={tool} className="text-[8px] font-mono uppercase px-2 py-1 bg-white/5 border border-white/10">
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
+                <div className="px-2 transition-all duration-500 group-hover:-translate-y-1">
+                  <div className="flex justify-between items-start mb-3">
+                    <h3 className="text-xl font-bold uppercase tracking-tight group-hover:text-vfx-gold transition-colors duration-500 leading-none">
+                      {project.title}
+                    </h3>
+                    <ArrowRight className="w-4 h-4 text-vfx-gold opacity-0 group-hover:opacity-100 transition-all duration-500 -translate-x-4 group-hover:translate-x-0" />
+                  </div>
+                  <p className="text-white/40 text-xs leading-relaxed mb-4 line-clamp-2 font-light">
+                    {project.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2 opacity-40 group-hover:opacity-100 transition-all duration-500">
+                    {project.tools.slice(0, 2).map(tool => (
+                      <span key={tool} className="text-[7px] font-mono uppercase px-2 py-0.5 border border-white/10 rounded-sm">
+                        {tool}
+                      </span>
+                    ))}
                   </div>
                 </div>
+
+                {/* Index Counter */}
+                <div className="absolute -top-4 -left-2 font-mono text-[7px] opacity-20 group-hover:opacity-100 group-hover:text-vfx-gold transition-all duration-500">
+                  {(currentPage - 1) * itemsPerPage + idx + 1} / {PROJECTS.length}
+                </div>
               </motion.div>
+            ))}
+          </div>
+          
+          {/* Pagination Dots */}
+          <div className="flex justify-center gap-3 mt-20">
+            {Array.from({ length: totalPages }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`h-1 transition-all duration-500 rounded-full ${currentPage === i + 1 ? "w-12 bg-vfx-gold" : "w-4 bg-white/10 hover:bg-white/20"}`}
+              />
             ))}
           </div>
         </div>
@@ -602,85 +572,50 @@ export default function App() {
       {/* Footer / Contact */}
       <footer id="contact" className="py-24 px-6 border-t border-white/5 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-16">
-            <div>
-              <h2 className="font-serif italic text-5xl mb-8">Let's build <br /> something epic.</h2>
-              <p className="text-white/50 max-w-sm mb-8">
+          <div className="flex flex-col items-center text-center mb-24">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <h2 className="font-serif italic text-5xl md:text-7xl mb-8 leading-tight">
+                Let's build <br /> something epic.
+              </h2>
+              <p className="text-white/50 max-w-xl mx-auto mb-12 text-lg">
                 Available for freelance projects and full-time opportunities in film, advertising, and game cinematics.
               </p>
-              <div className="flex gap-6">
-                <a href="#" className="w-12 h-12 glass flex items-center justify-center hover:text-vfx-gold transition-colors">
-                  <Instagram className="w-5 h-5" />
+              
+              <div className="flex flex-wrap justify-center gap-8">
+                <a href="mailto:nikeshnixon721999@gmail.com" className="group flex flex-col items-center gap-4">
+                  <div className="w-16 h-16 glass flex items-center justify-center group-hover:bg-vfx-gold group-hover:text-black transition-all duration-500 rounded-full">
+                    <Mail className="w-6 h-6" />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/40 group-hover:text-vfx-gold transition-colors">Email Me</span>
                 </a>
-                <a href="#" className="w-12 h-12 glass flex items-center justify-center hover:text-vfx-gold transition-colors">
-                  <Linkedin className="w-5 h-5" />
+                <a 
+                  href="https://www.linkedin.com/in/nikesh-nixon-j-358604168/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group flex flex-col items-center gap-4"
+                >
+                  <div className="w-16 h-16 glass flex items-center justify-center group-hover:bg-vfx-gold group-hover:text-black transition-all duration-500 rounded-full">
+                    <Linkedin className="w-6 h-6" />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/40 group-hover:text-vfx-gold transition-colors">LinkedIn</span>
                 </a>
-                <a href="#" className="w-12 h-12 glass flex items-center justify-center hover:text-vfx-gold transition-colors">
-                  <Mail className="w-5 h-5" />
+                <a 
+                  href="https://www.instagram.com/nikesh_nixon/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group flex flex-col items-center gap-4"
+                >
+                  <div className="w-16 h-16 glass flex items-center justify-center group-hover:bg-vfx-gold group-hover:text-black transition-all duration-500 rounded-full">
+                    <Instagram className="w-6 h-6" />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-white/40 group-hover:text-vfx-gold transition-colors">Instagram</span>
                 </a>
               </div>
-            </div>
-            
-            <div className="glass p-10">
-              <form className="space-y-6" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest text-white/40">Name</label>
-                    <input 
-                      type="text" 
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className={`w-full bg-white/5 border ${errors.name ? "border-red-500" : "border-white/10"} px-4 py-3 text-sm focus:border-vfx-gold outline-none transition-colors`} 
-                    />
-                    {errors.name && <p className="text-[10px] text-red-500 uppercase tracking-widest">{errors.name}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest text-white/40">Email</label>
-                    <input 
-                      type="email" 
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      className={`w-full bg-white/5 border ${errors.email ? "border-red-500" : "border-white/10"} px-4 py-3 text-sm focus:border-vfx-gold outline-none transition-colors`} 
-                    />
-                    {errors.email && <p className="text-[10px] text-red-500 uppercase tracking-widest">{errors.email}</p>}
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase tracking-widest text-white/40">Message</label>
-                  <textarea 
-                    name="message"
-                    rows={4} 
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    className={`w-full bg-white/5 border ${errors.message ? "border-red-500" : "border-white/10"} px-4 py-3 text-sm focus:border-vfx-gold outline-none transition-colors resize-none`} 
-                  />
-                  {errors.message && <p className="text-[10px] text-red-500 uppercase tracking-widest">{errors.message}</p>}
-                </div>
-                
-                <AnimatePresence>
-                  {submitStatus && (
-                    <motion.div 
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className={`p-4 text-[10px] uppercase tracking-widest border ${submitStatus.type === "success" ? "bg-green-500/10 border-green-500/50 text-green-500" : "bg-red-500/10 border-red-500/50 text-red-500"}`}
-                    >
-                      {submitStatus.message}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <button 
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 bg-white text-black font-bold uppercase text-xs tracking-widest hover:bg-vfx-gold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                </button>
-              </form>
-            </div>
+            </motion.div>
           </div>
           
           <div className="flex flex-col md:flex-row justify-between items-center pt-16 border-t border-white/5 gap-6 text-[10px] uppercase tracking-widest text-white/30">
