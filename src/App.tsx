@@ -21,17 +21,19 @@ import {
   ArrowRight,
   Quote,
   User,
-  History
+  History,
+  Phone,
+  MessageSquare
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 
-// Mock Data
+// Mock Data - Replace images in public/assets/projects/ with your own files
 const PROJECTS = [
   {
     id: 1,
     title: "Celestial Collapse",
     category: "Simulation / FX",
-    image: "https://picsum.photos/seed/vfx1/1200/800",
+    image: "/assets/projects/project-1.jpg",
     description: "Complex particle simulation of a collapsing star using Houdini.",
     tools: ["Houdini", "Redshift", "Nuke"]
   },
@@ -39,7 +41,7 @@ const PROJECTS = [
     id: 2,
     title: "Urban Decay",
     category: "Environment / Compositing",
-    image: "https://picsum.photos/seed/vfx2/1200/800",
+    image: "/assets/projects/project-2.jpg",
     description: "Photorealistic digital matte painting and 3D projection.",
     tools: ["Maya", "Substance", "Nuke"]
   },
@@ -47,7 +49,7 @@ const PROJECTS = [
     id: 3,
     title: "Neon Pulse",
     category: "Motion Design",
-    image: "https://picsum.photos/seed/vfx3/1200/800",
+    image: "/assets/projects/project-3.jpg",
     description: "High-energy motion graphics for a global tech brand.",
     tools: ["After Effects", "C4D", "Octane"]
   },
@@ -55,7 +57,7 @@ const PROJECTS = [
     id: 4,
     title: "The Breach",
     category: "Creature FX",
-    image: "https://picsum.photos/seed/vfx4/1200/800",
+    image: "/assets/projects/project-4.jpg",
     description: "Muscle and skin simulation for a cinematic creature sequence.",
     tools: ["ZBrush", "Maya", "Houdini"]
   },
@@ -63,7 +65,7 @@ const PROJECTS = [
     id: 5,
     title: "Frozen Echo",
     category: "Environment / FX",
-    image: "https://picsum.photos/seed/vfx5/1200/800",
+    image: "/assets/projects/project-5.jpg",
     description: "Atmospheric snow and ice simulation for a high-fantasy feature.",
     tools: ["Houdini", "Arnold", "Nuke"]
   },
@@ -71,7 +73,7 @@ const PROJECTS = [
     id: 6,
     title: "Shadow Protocol",
     category: "Compositing",
-    image: "https://picsum.photos/seed/vfx6/1200/800",
+    image: "/assets/projects/project-6.jpg",
     description: "Seamless integration of CG elements in a high-octane spy thriller.",
     tools: ["Nuke", "Maya", "3DEqualizer"]
   },
@@ -79,7 +81,7 @@ const PROJECTS = [
     id: 7,
     title: "Quantum Rift",
     category: "Simulation / FX",
-    image: "https://picsum.photos/seed/vfx7/1200/800",
+    image: "/assets/projects/project-7.jpg",
     description: "Experimental visual effects for a mind-bending sci-fi sequence.",
     tools: ["Houdini", "Redshift", "After Effects"]
   },
@@ -87,7 +89,7 @@ const PROJECTS = [
     id: 8,
     title: "Iron Vanguard",
     category: "Hard Surface / Lookdev",
-    image: "https://picsum.photos/seed/vfx8/1200/800",
+    image: "/assets/projects/project-8.jpg",
     description: "Detailed mechanical design and procedural texturing for a robotic army.",
     tools: ["Maya", "Mari", "Arnold"]
   },
@@ -95,7 +97,7 @@ const PROJECTS = [
     id: 9,
     title: "Midnight City",
     category: "Environment / Lighting",
-    image: "https://picsum.photos/seed/vfx9/1200/800",
+    image: "/assets/projects/project-9.jpg",
     description: "Cyberpunk cityscape with complex neon lighting and reflections.",
     tools: ["Unreal Engine 5", "Maya", "Nuke"]
   },
@@ -103,7 +105,7 @@ const PROJECTS = [
     id: 10,
     title: "Desert Storm",
     category: "Fluid Simulation",
-    image: "https://picsum.photos/seed/vfx10/1200/800",
+    image: "/assets/projects/project-10.jpg",
     description: "Large-scale sandstorm simulation with realistic dust and debris.",
     tools: ["Houdini", "Mantra", "Nuke"]
   },
@@ -111,7 +113,7 @@ const PROJECTS = [
     id: 11,
     title: "Oceanic Abyss",
     category: "Water / FX",
-    image: "https://picsum.photos/seed/vfx11/1200/800",
+    image: "/assets/projects/project-11.jpg",
     description: "Deep-sea underwater environment with realistic bioluminescence.",
     tools: ["Houdini", "Redshift", "Nuke"]
   },
@@ -119,7 +121,7 @@ const PROJECTS = [
     id: 12,
     title: "Galactic War",
     category: "Space / FX",
-    image: "https://picsum.photos/seed/vfx12/1200/800",
+    image: "/assets/projects/project-12.jpg",
     description: "Epic space battle with thousands of ships and explosions.",
     tools: ["Maya", "Houdini", "Nuke"]
   },
@@ -127,7 +129,7 @@ const PROJECTS = [
     id: 13,
     title: "Cyber Genesis",
     category: "Motion Design",
-    image: "https://picsum.photos/seed/vfx13/1200/800",
+    image: "/assets/projects/project-13.jpg",
     description: "Futuristic title sequence for a sci-fi series.",
     tools: ["After Effects", "Cinema 4D", "Octane"]
   },
@@ -135,7 +137,7 @@ const PROJECTS = [
     id: 14,
     title: "Ancient Ruins",
     category: "Environment / Matte Painting",
-    image: "https://picsum.photos/seed/vfx14/1200/800",
+    image: "/assets/projects/project-14.jpg",
     description: "Photorealistic reconstruction of an ancient lost city.",
     tools: ["Photoshop", "Maya", "Nuke"]
   },
@@ -143,7 +145,7 @@ const PROJECTS = [
     id: 15,
     title: "Volcanic Fury",
     category: "Fire / Smoke FX",
-    image: "https://picsum.photos/seed/vfx15/1200/800",
+    image: "/assets/projects/project-15.jpg",
     description: "Realistic lava and smoke simulation for a volcanic eruption.",
     tools: ["Houdini", "Arnold", "Nuke"]
   },
@@ -151,7 +153,7 @@ const PROJECTS = [
     id: 16,
     title: "Steampunk Skies",
     category: "Concept Art / 3D",
-    image: "https://picsum.photos/seed/vfx16/1200/800",
+    image: "/assets/projects/project-16.jpg",
     description: "Detailed steampunk airships and floating cities.",
     tools: ["Maya", "Substance", "V-Ray"]
   },
@@ -159,7 +161,7 @@ const PROJECTS = [
     id: 17,
     title: "Digital Frontier",
     category: "Virtual Production",
-    image: "https://picsum.photos/seed/vfx17/1200/800",
+    image: "/assets/projects/project-17.jpg",
     description: "Real-time environments for a virtual production stage.",
     tools: ["Unreal Engine 5", "Maya", "Nuke"]
   },
@@ -167,7 +169,7 @@ const PROJECTS = [
     id: 18,
     title: "Bio-Hazard",
     category: "Creature FX",
-    image: "https://picsum.photos/seed/vfx18/1200/800",
+    image: "/assets/projects/project-18.jpg",
     description: "Organic growth and mutation effects for a horror film.",
     tools: ["Houdini", "ZBrush", "Nuke"]
   },
@@ -175,7 +177,7 @@ const PROJECTS = [
     id: 19,
     title: "Solar Flare",
     category: "Space / FX",
-    image: "https://picsum.photos/seed/vfx19/1200/800",
+    image: "/assets/projects/project-19.jpg",
     description: "Scientific visualization of a massive solar flare.",
     tools: ["Houdini", "Redshift", "Nuke"]
   },
@@ -183,7 +185,7 @@ const PROJECTS = [
     id: 20,
     title: "Lunar Base",
     category: "Hard Surface / Lookdev",
-    image: "https://picsum.photos/seed/vfx20/1200/800",
+    image: "/assets/projects/project-20.jpg",
     description: "Detailed lunar base and rover design for a sci-fi feature.",
     tools: ["Maya", "Mari", "Arnold"]
   },
@@ -191,7 +193,7 @@ const PROJECTS = [
     id: 21,
     title: "Time Warp",
     category: "Simulation / FX",
-    image: "https://picsum.photos/seed/vfx21/1200/800",
+    image: "/assets/projects/project-21.jpg",
     description: "Visualizing time travel with complex distortion effects.",
     tools: ["Houdini", "Nuke", "After Effects"]
   },
@@ -199,7 +201,7 @@ const PROJECTS = [
     id: 22,
     title: "Jungle Hunt",
     category: "Environment / Compositing",
-    image: "https://picsum.photos/seed/vfx22/1200/800",
+    image: "/assets/projects/project-22.jpg",
     description: "Dense jungle environment with realistic foliage and lighting.",
     tools: ["Maya", "SpeedTree", "Arnold"]
   },
@@ -207,7 +209,7 @@ const PROJECTS = [
     id: 23,
     title: "Arctic Expedition",
     category: "Environment / FX",
-    image: "https://picsum.photos/seed/vfx23/1200/800",
+    image: "/assets/projects/project-23.jpg",
     description: "Realistic arctic environment with icebergs and snow.",
     tools: ["Houdini", "Arnold", "Nuke"]
   },
@@ -215,7 +217,7 @@ const PROJECTS = [
     id: 24,
     title: "Mars Colony",
     category: "Hard Surface / Lookdev",
-    image: "https://picsum.photos/seed/vfx24/1200/800",
+    image: "/assets/projects/project-24.jpg",
     description: "Detailed Mars colony and habitat design.",
     tools: ["Maya", "Mari", "Arnold"]
   },
@@ -223,10 +225,49 @@ const PROJECTS = [
     id: 25,
     title: "Deep Space",
     category: "Space / FX",
-    image: "https://picsum.photos/seed/vfx25/1200/800",
+    image: "/assets/projects/project-25.jpg",
     description: "Vast deep-space environment with nebulae and star clusters.",
     tools: ["Houdini", "Redshift", "Nuke"]
   }
+];
+
+const RD_PROJECTS = [
+  {
+    id: "rd1",
+    title: "Neural Fluidity",
+    image: "/assets/rd/rd-1.jpg",
+    description: "AI-driven fluid simulation experiments using custom neural networks.",
+    year: "2026",
+    status: "In Progress",
+    tags: ["AI", "Fluid Sim", "Python"]
+  },
+  {
+    id: "rd2",
+    title: "Quantum Shaders",
+    image: "/assets/rd/rd-2.jpg",
+    description: "Research into non-Euclidean geometry rendering in real-time.",
+    year: "2025",
+    status: "Completed",
+    tags: ["GLSL", "Math", "Real-time"]
+  },
+  {
+    id: "rd3",
+    title: "Bioluminescent Growth",
+    image: "/assets/rd/rd-3.jpg",
+    description: "Procedural growth algorithms inspired by deep-sea organisms.",
+    year: "2025",
+    status: "Completed",
+    tags: ["Procedural", "Houdini", "VEX"]
+  }
+];
+
+const ARTSTATION_IMAGES = [
+  { id: 1, url: "/assets/artstation/art-1.jpg", title: "Cyberpunk Alley" },
+  { id: 2, url: "/assets/artstation/art-2.jpg", title: "Mecha Unit 01" },
+  { id: 3, url: "/assets/artstation/art-3.jpg", title: "Lost Temple" },
+  { id: 4, url: "/assets/artstation/art-4.jpg", title: "Space Station Interior" },
+  { id: 5, url: "/assets/artstation/art-5.jpg", title: "Alien Flora" },
+  { id: 6, url: "/assets/artstation/art-6.jpg", title: "Wasteland Scavenger" },
 ];
 
 const SKILLS = [
@@ -239,14 +280,18 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [showHireModal, setShowHireModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   const itemsPerPage = 6;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const selectedProject = PROJECTS.find(p => p.id === selectedProjectId);
   
   const totalPages = Math.ceil(PROJECTS.length / itemsPerPage);
-  const currentProjects = PROJECTS.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const currentProjects = showAllProjects 
+    ? PROJECTS 
+    : PROJECTS.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const scroll = (direction: "left" | "right") => {
     if (direction === "left") {
@@ -284,10 +329,10 @@ export default function App() {
           </motion.div>
           
           <div className="hidden md:flex gap-8 text-xs uppercase tracking-[0.2em] font-medium">
-            {["Showreel", "Projects", "Skills", "About", "Contact"].map((item) => (
+            {["Showreel", "Projects", "R&D", "ArtStation", "Skills", "About", "Contact"].map((item) => (
               <a 
                 key={item} 
-                href={`#${item.toLowerCase()}`}
+                href={`#${item.toLowerCase().replace(/&/g, '').replace(/ /g, '')}`}
                 className="hover:text-vfx-gold transition-colors"
               >
                 {item}
@@ -298,6 +343,7 @@ export default function App() {
           <motion.button 
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() => setShowHireModal(true)}
             className="px-4 py-2 border border-white/20 text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all"
           >
             Hire Me
@@ -427,24 +473,30 @@ export default function App() {
             <div>
               <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.4em]">Project Gallery</span>
               <h2 className="text-5xl md:text-7xl font-bold uppercase tracking-tighter mt-4 leading-none">Selected <br /> Works</h2>
-              <p className="text-white/40 text-xs mt-6 uppercase tracking-widest">Page {currentPage} of {totalPages} • {PROJECTS.length} Total Projects</p>
+              <p className="text-white/40 text-xs mt-6 uppercase tracking-widest">
+                {showAllProjects 
+                  ? `Showing All ${PROJECTS.length} Projects` 
+                  : `Page ${currentPage} of ${totalPages} • ${PROJECTS.length} Total Projects`}
+              </p>
             </div>
-            <div className="flex gap-4">
-              <button 
-                onClick={() => scroll("left")}
-                disabled={currentPage === 1}
-                className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === 1 ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
-              >
-                <ChevronRight className="w-6 h-6 rotate-180" />
-              </button>
-              <button 
-                onClick={() => scroll("right")}
-                disabled={currentPage === totalPages}
-                className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === totalPages ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-            </div>
+            {!showAllProjects && (
+              <div className="flex gap-4">
+                <button 
+                  onClick={() => scroll("left")}
+                  disabled={currentPage === 1}
+                  className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === 1 ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
+                >
+                  <ChevronRight className="w-6 h-6 rotate-180" />
+                </button>
+                <button 
+                  onClick={() => scroll("right")}
+                  disabled={currentPage === totalPages}
+                  className={`w-14 h-14 glass flex items-center justify-center transition-all rounded-full border border-white/10 ${currentPage === totalPages ? "opacity-20 cursor-not-allowed" : "hover:bg-vfx-gold hover:text-black"}`}
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
@@ -506,13 +558,160 @@ export default function App() {
           </div>
           
           {/* Pagination Dots */}
-          <div className="flex justify-center gap-3 mt-20">
-            {Array.from({ length: totalPages }).map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`h-1 transition-all duration-500 rounded-full ${currentPage === i + 1 ? "w-12 bg-vfx-gold" : "w-4 bg-white/10 hover:bg-white/20"}`}
-              />
+          {!showAllProjects && (
+            <div className="flex justify-center gap-3 mt-20">
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrentPage(i + 1)}
+                  className={`h-1 transition-all duration-500 rounded-full ${currentPage === i + 1 ? "w-12 bg-vfx-gold" : "w-4 bg-white/10 hover:bg-white/20"}`}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* View All Projects Button */}
+          <div className="flex justify-center mt-16">
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                setShowAllProjects(!showAllProjects);
+                if (!showAllProjects) {
+                  const section = document.getElementById('projects');
+                  if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }
+              }}
+              className="group flex items-center gap-6 px-12 py-6 border border-white/10 hover:border-vfx-gold/50 transition-all duration-500 relative overflow-hidden bg-white/5"
+            >
+              <div className="absolute inset-0 bg-vfx-gold/10 -translate-x-full group-hover:translate-x-0 transition-transform duration-700" />
+              <span className="relative z-10 text-[10px] uppercase tracking-[0.4em] font-bold">
+                {showAllProjects ? "Show Less" : "View All Projects"}
+              </span>
+              <ArrowRight className={`relative z-10 w-5 h-5 text-vfx-gold transition-all duration-500 ${showAllProjects ? "rotate-90" : "group-hover:translate-x-2"}`} />
+            </motion.button>
+          </div>
+        </div>
+      </section>
+
+      {/* Personal Projects & R&D Section */}
+      <section id="rd" className="py-32 px-6 bg-black relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        </div>
+        
+        <div className="max-w-7xl mx-auto relative z-10">
+          <div className="flex flex-col md:flex-row justify-between items-baseline mb-16 gap-4">
+            <div>
+              <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.4em]">Experimental</span>
+              <h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter mt-4">Personal Projects <br /> & R&D</h2>
+            </div>
+            <p className="text-white/30 text-xs uppercase tracking-widest max-w-xs">
+              Where technical curiosity meets artistic exploration. These projects focus on pushing the boundaries of current VFX workflows.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {RD_PROJECTS.map((rd, idx) => (
+              <motion.div
+                key={rd.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="group border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-all duration-500 relative overflow-hidden"
+              >
+                {/* Project Image */}
+                <div className="aspect-video overflow-hidden relative">
+                  <img 
+                    src={rd.image} 
+                    alt={rd.title} 
+                    className="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition-all duration-700 group-hover:scale-110"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+                  
+                  <div className="absolute top-4 right-4">
+                    <span className={`text-[8px] uppercase tracking-widest px-2 py-1 rounded-full border backdrop-blur-md ${rd.status === 'In Progress' ? 'border-vfx-gold text-vfx-gold bg-vfx-gold/10' : 'border-white/20 text-white/40 bg-white/5'}`}>
+                      {rd.status}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-8">
+                  <div className="mb-8">
+                    <p className="font-mono text-[10px] text-white/20 mb-2">{rd.year}</p>
+                    <h3 className="text-2xl font-bold uppercase tracking-tight group-hover:text-vfx-gold transition-colors mb-4">
+                      {rd.title}
+                    </h3>
+                    <p className="text-white/40 text-sm leading-relaxed">
+                      {rd.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {rd.tags.map(tag => (
+                      <span key={tag} className="text-[8px] font-mono uppercase text-white/30 px-2 py-1 border border-white/5 rounded-sm">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Decorative corner */}
+                <div className="absolute bottom-0 right-0 w-8 h-8 border-r border-b border-white/10 group-hover:border-vfx-gold/50 transition-colors" />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ArtStation Section */}
+      <section id="artstation" className="py-32 px-6 bg-[#080808]">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <div>
+              <span className="font-mono text-vfx-gold text-[10px] uppercase tracking-[0.4em]">Digital Art</span>
+              <h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter mt-4">ArtStation <br /> Highlights</h2>
+            </div>
+            <a 
+              href="https://www.artstation.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 text-[10px] uppercase tracking-widest font-bold hover:text-vfx-gold transition-colors"
+            >
+              View Full Profile <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+            {ARTSTATION_IMAGES.map((img, idx) => (
+              <motion.div
+                key={img.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="relative aspect-square overflow-hidden group cursor-crosshair"
+              >
+                <img 
+                  src={img.url} 
+                  alt={img.title} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-6 text-center">
+                  <div>
+                    <p className="text-vfx-gold font-mono text-[8px] uppercase tracking-[0.3em] mb-2">Artwork #{img.id}</p>
+                    <h3 className="text-sm font-bold uppercase tracking-tight leading-tight">{img.title}</h3>
+                  </div>
+                </div>
+                {/* Corner Accents */}
+                <div className="absolute top-0 left-0 w-4 h-4 border-l border-t border-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute bottom-0 right-0 w-4 h-4 border-r border-b border-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </motion.div>
             ))}
           </div>
         </div>
@@ -841,6 +1040,96 @@ export default function App() {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Hire Me Modal */}
+      <AnimatePresence>
+        {showHireModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-6"
+          >
+            <div 
+              className="absolute inset-0 bg-black/60 backdrop-blur-md" 
+              onClick={() => setShowHireModal(false)}
+            />
+            
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative w-full max-w-md glass p-10 text-center shadow-2xl border border-white/10"
+            >
+              <button 
+                onClick={() => setShowHireModal(false)}
+                className="absolute top-4 right-4 w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="w-24 h-24 rounded-full mx-auto mb-8 border-2 border-vfx-gold/30 p-1 overflow-hidden">
+                <div className="w-full h-full rounded-full overflow-hidden bg-vfx-gold/10 flex items-center justify-center">
+                  <img 
+                    src="/assets/profile.jpg" 
+                    alt="Profile" 
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      // Fallback if image is missing
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.parentElement?.insertAdjacentHTML('beforeend', '<div class="text-vfx-gold"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>');
+                    }}
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              </div>
+
+              <h2 className="text-3xl font-bold uppercase tracking-tighter mb-2">Hire Me</h2>
+              <p className="text-white/40 text-[10px] uppercase tracking-widest mb-10">Let's collaborate on your next project</p>
+
+              <div className="space-y-4">
+                <a 
+                  href="https://wa.me/919087609809" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-4 glass hover:bg-vfx-gold hover:text-black transition-all group"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-black/10">
+                      <MessageSquare className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-[8px] uppercase tracking-widest opacity-50">WhatsApp</p>
+                      <p className="text-sm font-bold">+91 90876 09809</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" />
+                </a>
+
+                <a 
+                  href="mailto:nikeshnixon721999@gmail.com" 
+                  className="flex items-center justify-between p-4 glass hover:bg-white hover:text-black transition-all group"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-black/10">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-[8px] uppercase tracking-widest opacity-50">Email</p>
+                      <p className="text-sm font-bold">nikeshnixon721999@gmail.com</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" />
+                </a>
+              </div>
+
+              <p className="mt-10 text-[8px] uppercase tracking-[0.3em] text-white/20">
+                Based in India • Available Worldwide
+              </p>
             </motion.div>
           </motion.div>
         )}
