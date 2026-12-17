@@ -1,5 +1,8 @@
 {
   "name": "Nikesh Nixon J | VFX Artist Portfolio",
   "description": "A high-end, cinematic portfolio website for Nikesh Nixon J, a Visual Effects Artist featuring showreels, project breakdowns, and technical skillsets.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

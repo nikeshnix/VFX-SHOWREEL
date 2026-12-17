@@ -26,6 +26,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
+import { ShowreelSection, ShowreelModal, type ShowreelId } from "./components/ShowreelSection";
 
 // Mock Data - Replace images in public/assets/projects/ with your own files
 const PROJECTS = [
@@ -278,7 +279,7 @@ const SKILLS = [
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
-  const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [activeReelId, setActiveReelId] = useState<ShowreelId | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [showHireModal, setShowHireModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -311,6 +312,17 @@ export default function App() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!activeReelId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveReelId(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeReelId]);
 
   return (
     <div className="min-h-screen selection:bg-vfx-gold selection:text-black">
@@ -389,18 +401,24 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8 }}
-            className="flex flex-col md:flex-row gap-6 justify-center items-center"
+            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
             <button 
-              onClick={() => setActiveVideo("https://player.vimeo.com/video/937771636")}
-              className="group flex items-center gap-4 px-8 py-4 bg-vfx-gold text-black font-bold uppercase text-xs tracking-widest hover:bg-white transition-all"
+              type="button"
+              onClick={() => setActiveReelId("movie")}
+              className="group flex items-center gap-3 px-7 py-4 bg-vfx-gold text-black font-bold uppercase text-xs tracking-widest hover:bg-white transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              Watch Showreel
+              Movie Showreel
             </button>
-            <p className="text-white/40 text-[10px] uppercase tracking-widest max-w-[200px] text-left leading-relaxed">
-              Specializing in high-end simulation and photorealistic compositing.
-            </p>
+            <button 
+              type="button"
+              onClick={() => setActiveReelId("commercial")}
+              className="group flex items-center gap-3 px-7 py-4 border border-white/25 bg-black/40 backdrop-blur-sm text-white font-bold uppercase text-xs tracking-widest hover:border-vfx-gold hover:text-vfx-gold transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Commercial Showreel
+            </button>
           </motion.div>
         </div>
 
@@ -415,56 +433,8 @@ export default function App() {
         </motion.div>
       </section>
 
-      {/* Showreel Section */}
-      <section id="showreel" className="py-24 px-6 bg-vfx-dark">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-            <div>
-              <h2 className="font-serif italic text-4xl mb-2">The Showreel</h2>
-              <p className="text-white/50 text-sm font-mono">2025 - 2026 Collection</p>
-            </div>
-            <div className="flex gap-4">
-              <div className="flex items-center gap-2 px-3 py-1 border border-white/10 rounded-full text-[10px] uppercase tracking-widest">
-                <Zap className="w-3 h-3 text-vfx-gold" /> 4K Resolution
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1 border border-white/10 rounded-full text-[10px] uppercase tracking-widest">
-                <Camera className="w-3 h-3 text-vfx-gold" /> Cinematic
-              </div>
-            </div>
-          </div>
-
-          <motion.div 
-            whileHover={{ scale: 1.01 }}
-            onClick={() => setActiveVideo("https://player.vimeo.com/video/937771636")}
-            className="relative aspect-video glass overflow-hidden group cursor-pointer"
-          >
-            <img 
-              src="https://picsum.photos/seed/showreel/1920/1080" 
-              alt="Showreel Thumbnail" 
-              className="w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity"
-              referrerPolicy="no-referrer"
-            />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full border border-white/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
-                  <Play className="w-6 h-6 text-black fill-current ml-1" />
-                </div>
-              </div>
-            </div>
-            
-            {/* Overlay Info */}
-            <div className="absolute bottom-0 left-0 w-full p-8 bg-gradient-to-t from-black/80 to-transparent">
-              <div className="flex justify-between items-end">
-                <div>
-                  <p className="font-mono text-vfx-gold text-[10px] uppercase tracking-widest mb-1">Featured Work</p>
-                  <h3 className="text-2xl font-bold uppercase tracking-tighter">Full Portfolio Reel</h3>
-                </div>
-                <span className="font-mono text-xs opacity-50">02:45</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Showreels Section (Movie & Commercial) */}
+      <ShowreelSection onSelectReel={setActiveReelId} />
 
       {/* Projects Grid - Paginated Grid */}
       <section id="projects" className="py-32 px-6 bg-[#0F0F0F]">
@@ -1007,43 +977,12 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Video Modal */}
-      <AnimatePresence>
-        {activeVideo && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10"
-          >
-            <div 
-              className="absolute inset-0 bg-black/95 backdrop-blur-sm" 
-              onClick={() => setActiveVideo(null)}
-            />
-            
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full max-w-6xl aspect-video glass overflow-hidden shadow-2xl"
-            >
-              <button 
-                onClick={() => setActiveVideo(null)}
-                className="absolute top-4 right-4 z-10 w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-vfx-gold hover:text-black transition-all"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              
-              <iframe
-                src={activeVideo}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Showreel Video Modal */}
+      <ShowreelModal
+        activeReelId={activeReelId}
+        onClose={() => setActiveReelId(null)}
+        onSwitchReel={setActiveReelId}
+      />
 
       {/* Hire Me Modal */}
       <AnimatePresence>
