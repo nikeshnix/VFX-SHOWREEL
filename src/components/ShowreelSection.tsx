@@ -56,7 +56,7 @@ export const SHOWREELS: ShowreelItem[] = [
     aspectRatio: "16:9 Master",
     year: "2025 – 2026",
     disciplines: ["FLIP Fluid FX", "Automotive Lookdev", "Product CGI"],
-    videoUrl: "https://player.vimeo.com/video/76979871?autoplay=1",
+    videoUrl: "https://player.vimeo.com/video/1256153931?autoplay=1",
     thumbnail: commercialReelThumb,
   },
 ];
